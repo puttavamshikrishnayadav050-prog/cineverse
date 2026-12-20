@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07070a">
+<meta name="description" content="CINEVERSE - Discover Movies. Explore Entertainment.">
+<title>CINEVERSE - Discover Movies. Explore Entertainment.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07070a;--s1:#111116;--s2:#1a1a21;--line:#2a2a33;--text:#f3f1ec;--muted:#9a98a3;--gold:#e9b949;--gold2:#ffdf8a;--red:#e5484d;--ok:#3ecf8e;--r:14px}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:Manrope,system-ui,sans-serif;line-height:1.55;min-height:100vh;overflow-x:hidden;padding-bottom:80px}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+img{max-width:100%}
+.hidden{display:none!important}
+h1,h2,h3,.display{font-family:'Bebas Neue',Impact,sans-serif;font-weight:400;letter-spacing:.04em;line-height:1.1}
+.wrap{max-width:1280px;margin:0 auto;padding:0 16px}
+
+/* loader */
+#loader{position:fixed;inset:0;z-index:1000;background:radial-gradient(circle at 50% 40%,#1c1608,#07070a 65%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .7s,visibility .7s}
+#loader.done{opacity:0;visibility:hidden}
+.reel{width:92px;height:92px;animation:spin 2.4s linear infinite}
+.lname{font-size:52px;background:linear-gradient(100deg,#8a6a1d 20%,var(--gold2) 45%,#8a6a1d 70%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 1.8s linear infinite;letter-spacing:.18em}
+.bar{width:220px;height:3px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--gold2))}
+#pct{color:var(--muted);font-size:12px;letter-spacing:.3em}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes shine{to{background-position:-220% 0}}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+
+/* header */
+header{position:sticky;top:0;z-index:50;background:rgba(7,7,10,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;gap:20px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-size:28px;color:var(--gold)}
+.brand img,.brand svg{width:34px;height:34px;object-fit:contain}
+.links{display:none;gap:4px;margin-left:12px}
+.links a{padding:8px 14px;border-radius:30px;color:var(--muted);font-weight:700;font-size:14px}
+.links a.on,.links a:hover{color:var(--text);background:var(--s2)}
+.adminbtn{margin-left:auto;border:1px solid var(--gold);color:var(--gold);border-radius:30px;padding:8px 16px;font-size:13px;font-weight:800;min-height:40px}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;display:grid;grid-template-columns:repeat(5,1fr);background:rgba(14,14,18,.97);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 0;font-size:11px;font-weight:700;color:var(--muted)}
+.tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tabs a.on{color:var(--gold)}
+@media(min-width:860px){.links{display:flex}.tabs{display:none}body{padding-bottom:0}}
+
+#announce{background:linear-gradient(90deg,#3a2c08,#1c1608);color:var(--gold2);text-align:center;padding:9px 16px;font-size:13px;font-weight:700}
+.notice{margin:14px 0;border:1px dashed var(--gold);border-radius:var(--r);padding:12px 14px;font-size:13px;color:var(--gold2)}
+.view{animation:rise .45s ease both}
+
+/* hero */
+.hero{position:relative;min-height:430px;border-radius:22px;overflow:hidden;margin-top:14px;display:flex;align-items:flex-end;background:linear-gradient(135deg,#231a06,#111116 60%,#2a0d10)}
+.hero .bg{position:absolute;inset:0;background-size:cover;background-position:center 25%;animation:zoom 14s ease-out both}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#07070a 4%,rgba(7,7,10,.65) 45%,rgba(7,7,10,.1))}
+.hero .inner{position:relative;z-index:2;padding:22px;max-width:640px;animation:rise .8s ease both}
+.hero h1{font-size:clamp(40px,9vw,76px)}
+.hero p{color:#cfccd4;font-size:14px;margin:8px 0 16px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.2em;color:var(--gold);margin-bottom:8px}
+.dots{position:absolute;right:18px;top:18px;z-index:3;display:flex;gap:6px}
+.dots button{width:10px;height:10px;border-radius:10px;background:rgba(255,255,255,.35)}
+.dots button.on{background:var(--gold);width:24px}
+@keyframes zoom{from{transform:scale(1.12)}to{transform:scale(1)}}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 22px;border-radius:30px;font-weight:800;font-size:14px;transition:transform .2s,box-shadow .2s,opacity .2s}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.5;cursor:wait}
+.gold{background:linear-gradient(120deg,var(--gold),var(--gold2));color:#161000}
+.ghost{background:rgba(255,255,255,.08);border:1px solid var(--line)}
+.danger{background:var(--red);color:#fff}
+.small{min-height:38px;padding:6px 14px;font-size:12px}
+.full{width:100%}
+@media(hover:hover){.btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(233,185,73,.2)}}
+
+/* cards */
+section{margin:30px 0}
+.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.head h2{font-size:28px;border-left:4px solid var(--gold);padding-left:10px}
+.head a{color:var(--gold);font-size:13px;font-weight:800;padding:8px 0}
+.row{display:grid;grid-auto-flow:column;grid-auto-columns:42%;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 0 10px;scrollbar-width:none}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(min-width:560px){.row{grid-auto-columns:28%}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:900px){.row{grid-auto-columns:17.6%}.grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.card{scroll-snap-align:start;min-width:0;display:block}
+.poster{position:relative;aspect-ratio:2/3;border-radius:var(--r);overflow:hidden;background:linear-gradient(160deg,#2b2209,#14141b 55%,#280c10);border:1px solid var(--line);transition:transform .35s,box-shadow .35s,border-color .35s}
+.poster .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;font-size:26px;color:var(--gold)}
+.poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.badge{position:absolute;top:8px;left:8px;background:rgba(7,7,10,.82);color:var(--gold);border-radius:20px;padding:2px 9px;font-size:12px;font-weight:800;z-index:2}
+.card h3{font-family:Manrope,sans-serif;font-size:14px;font-weight:800;letter-spacing:0;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card small{display:block;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(hover:hover){.card:hover .poster{transform:translateY(-8px) scale(1.02);box-shadow:0 18px 40px rgba(0,0,0,.6),0 0 22px rgba(233,185,73,.22);border-color:var(--gold)}}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:44px 16px;border:1px dashed var(--line);border-radius:var(--r)}
+.empty b{display:block;color:var(--text);font-size:18px;margin-bottom:4px}
+
+/* forms */
+.field{display:block;margin-bottom:14px}
+.field>span{display:block;font-size:12px;font-weight:800;color:var(--muted);margin-bottom:6px}
+input[type=text],input[type=password],input[type=url],input[type=number],input[type=search],select,textarea{width:100%;background:var(--s2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:46px;font-size:16px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--gold)}
+textarea{min-height:100px;resize:vertical}
+.searchbox{position:relative;margin:18px 0 10px}
+.suggest{position:absolute;left:0;right:0;top:52px;background:var(--s2);border:1px solid var(--line);border-radius:12px;z-index:20;overflow:hidden}
+.suggest a{display:flex;justify-content:space-between;gap:10px;padding:13px 14px;border-bottom:1px solid var(--line);font-size:14px}
+.suggest a:hover{background:var(--line)}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.chips a{padding:10px 16px;border-radius:30px;background:var(--s2);border:1px solid var(--line);font-size:13px;font-weight:800}
+.chips a.on{background:var(--gold);border-color:var(--gold);color:#161000}
+
+/* details */
+.detail{display:grid;gap:22px;margin-top:18px}
+.detail .poster{width:min(70%,300px);margin:0 auto}
+.detail h1{font-size:clamp(38px,8vw,64px)}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.meta span{background:var(--s2);border:1px solid var(--line);border-radius:20px;padding:4px 12px;font-size:12px;font-weight:700}
+.pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#cfccd4}
+.panel{background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:18px}
+.panel h3{font-size:24px;margin-bottom:10px}
+@media(min-width:760px){.detail{grid-template-columns:300px minmax(0,1fr);align-items:start}.detail .poster{width:100%}}
+.score{display:flex;align-items:baseline;gap:10px}
+.score b{font-family:'Bebas Neue';font-size:52px;color:var(--gold)}
+.stars{display:flex;gap:4px;margin:6px 0}
+.stars button{font-size:36px;color:#45434f;line-height:1;min-width:46px;min-height:46px}
+.stars button.on{color:var(--gold)}
+.review{border-top:1px solid var(--line);padding:14px 0}
+.review header{position:static;background:none;border:0;display:flex;justify-content:space-between;gap:10px;font-size:13px}
+.review header span{color:var(--muted)}
+.review .s{color:var(--gold);font-size:13px}
+
+/* modal + toast */
+.modal{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:16px}
+.box{position:relative;width:100%;max-width:400px;max-height:90vh;overflow:auto;background:var(--s1);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:20px;padding:24px;animation:rise .3s ease both}
+.box h2{font-size:30px;margin-bottom:8px}
+.box p{color:var(--muted);font-size:14px;margin-bottom:16px;overflow-wrap:anywhere}
+.x{position:absolute;right:10px;top:8px;width:40px;height:40px;font-size:26px;color:var(--muted)}
+.stack{display:grid;gap:10px}
+.pw{display:flex;gap:8px}
+.err{color:var(--red);font-size:13px;font-weight:700;min-height:20px;margin:4px 0 8px}
+#toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);z-index:300;background:var(--s2);border:1px solid var(--gold);border-radius:30px;padding:11px 20px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:.3s;width:max-content;max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast.bad{border-color:var(--red)}
+
+footer{border-top:1px solid var(--line);margin-top:40px;padding:26px 16px;text-align:center;color:var(--muted);font-size:12px}
+footer .display{font-size:24px;color:var(--gold)}
+
+/* admin */
+.anav{display:flex;gap:8px;overflow-x:auto;padding:14px 0;scrollbar-width:none}
+.anav a,.anav button{white-space:nowrap;padding:10px 15px;border-radius:12px;background:var(--s1);border:1px solid var(--line);font-size:13px;font-weight:800}
+.anav a.on{background:var(--gold);border-color:var(--gold);color:#161000}
+.anav button{color:var(--red)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(min-width:760px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stat{background:linear-gradient(150deg,var(--s2),var(--s1));border:1px solid var(--line);border-radius:16px;padding:16px}
+.stat b{display:block;font-family:'Bebas Neue';font-size:44px;color:var(--gold);line-height:1}
+.stat span{font-size:12px;color:var(--muted);font-weight:700}
+.item{display:flex;flex-wrap:wrap;gap:12px;align-items:center;background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.thumb{width:48px;height:70px;border-radius:8px;object-fit:cover;background:var(--s2);flex:none}
+.item .info{flex:1;min-width:150px}
+.item .info b{display:block;font-size:14px;overflow-wrap:anywhere}
+.item .info small{color:var(--muted)}
+.acts{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+.acts .btn.on{border-color:var(--gold);color:var(--gold)}
+.acts label{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.acts input[type=number]{width:74px;min-height:38px;padding:6px 8px}
+.two{display:grid;gap:0 14px}
+@media(min-width:700px){.two{grid-template-columns:1fr 1fr}}
+.switch{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);font-weight:700;font-size:14px}
+.switch input{width:24px;height:24px;accent-color:var(--gold)}
+#maint{min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+#maint h1{font-size:48px;color:var(--gold)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <svg class="reel" viewBox="0 0 100 100" aria-hidden="true">
+    <circle cx="50" cy="50" r="46" fill="none" stroke="#e9b949" stroke-width="4"/>
+    <g fill="#e9b949"><circle cx="50" cy="25" r="11"/><circle cx="74" cy="42" r="11"/><circle cx="65" cy="71" r="11"/><circle cx="35" cy="71" r="11"/><circle cx="26" cy="42" r="11"/><circle cx="50" cy="50" r="5"/></g>
+  </svg>
+  <div class="lname display">CINEVERSE</div>
+  <div class="bar"><i id="fill"></i></div>
+  <div id="pct">0%</div>
+</div>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand display" href="#/home"><span id="logo"><svg viewBox="0 0 40 40"><rect width="40" height="40" rx="10" fill="#e9b949"/><path d="M15 11l15 9-15 9z" fill="#111"/></svg></span><span id="siteName">CINEVERSE</span></a>
+    <nav class="links" id="links"></nav>
+    <button class="adminbtn" id="adminBtn">Admin Login</button>
+  </div>
+</header>
+<div id="announce" class="hidden"></div>
+
+<main class="wrap" id="app"></main>
+
+<footer>
+  <div class="display" id="footName">CINEVERSE</div>
+  <div>Discover Movies. Explore Entertainment.</div>
+  <div>Developed by PIXEL GAMES STUDIOS</div>
+  <div id="footText">© 2026 PIXEL GAMES STUDIOS. All Rights Reserved.</div>
+</footer>
+
+<nav class="tabs" id="tabs"></nav>
+<div id="modals"></div>
+<div id="toast" role="status"></div>
+
+<script>setTimeout(function(){var l=document.getElementById("loader");if(l&&!window.__cvReady)l.classList.add("done")},15000)</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+/* =====================================================================
+   FIREBASE CONFIGURATION - paste your Firebase web-app config here
+   (Firebase Console > Project settings > Your apps > Web app > Config).
+   These values are public by design. Real protection = Firestore rules.
+   ===================================================================== */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyC_o-dxqI4Q_CLrQFnYla8vzf_dzAZ3i5Y",
+  authDomain: "cineverse-a2a19.firebaseapp.com",
+  projectId: "cineverse-a2a19",
+  storageBucket: "cineverse-a2a19.firebasestorage.app",
+  messagingSenderId: "930707265625",
+  appId: "1:930707265625:web:4611dc1fb9047f579b3948"
+};
+/* The admin email is NOT stored in this file. The admin types it at login, and the
+   Firestore rules (private, in your Firebase console) decide who is really the admin. */
+/* ===================================================================== */
+
+window.__cvReady = true;
+const configured = !String(FIREBASE_CONFIG.apiKey).startsWith("PASTE");
+let fb = configured && typeof firebase !== "undefined", auth = null, fs = null;
+if (fb) {
+  try {
+    firebase.initializeApp(FIREBASE_CONFIG);
+    auth = firebase.auth(); fs = firebase.firestore();
+    try { fs.settings({ experimentalAutoDetectLongPolling: true, merge: true }); } catch {}
+  } catch (e) { console.error(e); fb = false; }
+}
+const ts = () => firebase.firestore.FieldValue.serverTimestamp();
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch {} }
+};
+
+const DEFAULTS = { site_name: "CINEVERSE", logo_url: "", banner_url: "", announcement: "", maintenance: false,
+  categories: "Hollywood, Bollywood, Tollywood, Short Films, Animation",
+  footer_text: "© 2026 PIXEL GAMES STUDIOS. All Rights Reserved." };
+const state = {
+  movies: [], allMovies: [], ratings: [], ratingMap: {}, stats: {}, reviewsAll: [], pageReviews: null,
+  loaded: false, error: "", admin: false, authReady: false, redraw: null, afilter: "",
+  settings: { ...DEFAULTS }, hero: 0, search: { q: "", genre: "", year: "" }
+};
+
+/* Sample titles shown only until Firebase is connected */
+const SAMPLES = [
+  ["The Last Projector","Drama, Mystery",2026,"English",1,1],["Neon Monsoon","Action, Thriller",2026,"Telugu",0,1],
+  ["Paper Planets","Animation, Family",2025,"Hindi",0,0],["Midnight Reel","Horror",2024,"English",0,1],
+  ["River of Gold","Adventure",2025,"Tamil",1,0],["Orbit Nine","Sci-Fi",2023,"English",0,0]
+].map((m, i) => ({ id: "sample-" + i, title: m[0], genre: m[1], release_year: m[2], language: m[3], featured: !!m[4], trending: !!m[5],
+  latest: true, published: true, display_order: 0, category: "Short Films", poster_url: "", info: "",
+  description: "Sample entry to preview the design. It disappears once your Firebase project is connected.",
+  gdrive_url: "", mediafire_url: "", created_at: new Date(2026, 0, 20 - i).getTime() }));
+
+function toast(msg, bad) {
+  const t = $("#toast");
+  t.textContent = msg;
+  t.className = "show" + (bad ? " bad" : "");
+  clearTimeout(t._t);
+  t._t = setTimeout(() => t.className = "", 3200);
+}
+function friendly(e) {
+  const c = e && e.code || "";
+  if (c === "permission-denied") return "Not allowed. You may have already done this, or the Firestore rules are not published.";
+  if (c === "auth/operation-not-allowed") return "Turn on Anonymous sign-in in Firebase Authentication.";
+  if (c === "auth/network-request-failed" || c === "unavailable") return "Network problem. Check your internet.";
+  return (e && e.message) || "Something went wrong.";
+}
+
+/* ---------- data (live Firestore listeners) ---------- */
+const toMs = v => v && v.toMillis ? v.toMillis() : (typeof v === "number" ? v : Date.now());
+const normMovie = d => {
+  const x = d.data({ serverTimestamps: "estimate" });
+  return { title: "", poster_url: "", description: "", genre: "", language: "", category: "", info: "", gdrive_url: "", mediafire_url: "",
+    featured: false, trending: false, latest: true, published: true, display_order: 0, release_year: null,
+    ...x, id: d.id, created_at: toMs(x.created_at) };
+};
+const normReview = d => {
+  const x = d.data({ serverTimestamps: "estimate" });
+  return { id: d.id, movieId: x.movieId, uid: x.uid, name: x.name || "Anonymous", body: x.body || "", created: toMs(x.createdAt) };
+};
+const unsub = {};
+let listDirty = false, resolveFirst, resolveAuth;
+const firstLoad = new Promise(r => resolveFirst = r);
+const authReady = new Promise(r => resolveAuth = r);
+
+function listen(key, query, onData) {
+  if (unsub[key]) unsub[key]();
+  unsub[key] = query.onSnapshot(snap => { onData(snap); live(); }, err => {
+    console.warn(key, err);
+    state.error = "Could not load data (" + (err.code || err.message) + "). Check that the Firestore rules are published.";
+    if (key === "movies") resolveFirst();
+    live();
+  });
+}
+function computeStats() {
+  const acc = {}, map = {};
+  state.ratings.forEach(r => {
+    map[r.movieId + "_" + r.uid] = r.stars;
+    const a = acc[r.movieId] ||= { sum: 0, total: 0 };
+    a.sum += r.stars; a.total++;
+  });
+  state.ratingMap = map;
+  state.stats = Object.fromEntries(Object.entries(acc).map(([k, a]) => [k, { average: a.sum / a.total, total: a.total }]));
+}
+function startListeners() {
+  const movies = fs.collection("movies");
+  listen("movies", state.admin ? movies : movies.where("published", "==", true), snap => {
+    state.allMovies = snap.docs.map(normMovie);
+    state.movies = state.allMovies.filter(m => m.published);
+    state.error = ""; listDirty = true; resolveFirst();
+  });
+  listen("settings", fs.doc("settings/site"), snap => {
+    state.settings = { ...DEFAULTS, ...(snap.exists ? snap.data() : {}) }; listDirty = true;
+  });
+  listen("ratings", fs.collection("ratings"), snap => { state.ratings = snap.docs.map(d => d.data()); computeStats(); });
+  if (state.admin) listen("reviewsAll", fs.collection("reviews"), snap => { state.reviewsAll = snap.docs.map(normReview); });
+  else { if (unsub.reviewsAll) { unsub.reviewsAll(); unsub.reviewsAll = null; } state.reviewsAll = []; }
+}
+function watchReviews(id) {
+  if (unsub.rev) unsub.rev();
+  state.pageReviews = null;
+  if (!fb) { state.pageReviews = []; paintReviews(); return; }
+  unsub.rev = fs.collection("reviews").where("movieId", "==", id).onSnapshot(
+    snap => { state.pageReviews = snap.docs.map(normReview).sort((a, b) => b.created - a.created); paintReviews(); },
+    () => { const el = $("#reviews"); if (el) el.innerHTML = '<p class="err">Could not load reviews.</p>'; });
+}
+
+/* ---------- auth ---------- */
+const isAdminUser = u => !!u && !u.isAnonymous;
+function applyAuth(u) {
+  const a = isAdminUser(u);
+  if (a === state.admin) return;
+  state.admin = a;
+  startListeners(); applySettings();
+  if (!a && parseHash()[0] === "admin") location.hash = "#/home";
+}
+async function ensureVisitor() {
+  if (!fb) throw new Error("Connect Firebase first (see setup steps).");
+  if (state.admin) throw new Error("Log out of admin to rate or review.");
+  if (auth.currentUser) return auth.currentUser;
+  return (await auth.signInAnonymously()).user;
+}
+async function adminLogin(email, pw) {
+  await auth.setPersistence(firebase.auth.Auth.Persistence.SESSION);
+  const c = await auth.signInWithEmailAndPassword(String(email).trim(), pw);
+  try { await fs.collection("movies").limit(1).get(); }   // only the real admin may read unpublished movies (server rule)
+  catch (e) { await auth.signOut(); const x = new Error("bad"); x.code = "auth/invalid-credential"; throw x; }
+  applyAuth(c.user);
+}
+function loginError(e) {
+  const c = e && e.code || "";
+  if (/wrong-password|invalid-credential|invalid-login|user-not-found|invalid-email/.test(c)) return "Incorrect email or password.";
+  if (c === "auth/too-many-requests") return "Too many attempts. Try again later.";
+  if (c === "auth/operation-not-allowed") return "Turn on Email/Password sign-in in Firebase Authentication.";
+  return friendly(e);
+}
+
+/* ---------- shared UI ---------- */
+const newest = (a, b) => b.created_at - a.created_at;
+const ordered = (a, b) => (a.display_order || 0) - (b.display_order || 0) || newest(a, b);
+const statOf = id => state.stats[id] || { average: 0, total: 0 };
+const genres = m => String(m.genre || "").split(",").map(s => s.trim()).filter(Boolean);
+const categoryList = () => String(state.settings.categories || "").split(",").map(s => s.trim()).filter(Boolean);
+const uniq = a => [...new Set(a)];
+const myRating = id => { const u = fb && auth.currentUser; return u ? (state.ratingMap[id + "_" + u.uid] || 0) : 0; };
+
+function posterHTML(m, badge = true) {
+  const s = statOf(m.id);
+  return `<div class="poster"><div class="ph display">${esc(m.title)}</div>
+    ${m.poster_url ? `<img src="${esc(m.poster_url)}" alt="${esc(m.title)} poster" loading="lazy" onerror="this.remove()">` : ""}
+    ${badge ? `<span class="badge">★ ${s.total ? Number(s.average).toFixed(1) : "New"}</span>` : ""}</div>`;
+}
+const card = m => `<a class="card" href="#/movie/${esc(m.id)}">${posterHTML(m)}<h3>${esc(m.title)}</h3>
+  <small>${esc([m.release_year, m.category || genres(m)[0]].filter(Boolean).join(" • "))}</small></a>`;
+const emptyBox = (t, s) => `<div class="empty"><b>${t}</b>${s}</div>`;
+const grid = (list, title = "No Movies Found", sub = "Try a different name, genre or year.") =>
+  `<div class="grid">${list.length ? list.map(card).join("") : emptyBox(title, sub)}</div>`;
+const shelf = (title, list, link) => !list.length ? "" :
+  `<section><div class="head"><h2>${title}</h2>${link ? `<a href="${link}">See all →</a>` : ""}</div><div class="row">${list.slice(0, 15).map(card).join("")}</div></section>`;
+const heading = t => `<section><div class="head"><h2>${t}</h2></div>`;
+
+const latestList = () => state.movies.filter(m => m.latest).sort(newest);
+const trendingList = () => state.movies.filter(m => m.trending).sort(ordered);
+const popularList = () => state.movies.filter(m => statOf(m.id).total)
+  .sort((a, b) => statOf(b.id).total - statOf(a.id).total || statOf(b.id).average - statOf(a.id).average);
+
+/* ---------- user pages ---------- */
+function heroList() {
+  const f = state.movies.filter(m => m.featured).sort(ordered);
+  return f.length ? f : [...state.movies].sort(newest).slice(0, 1);
+}
+function heroHTML() {
+  const list = heroList(), m = list[state.hero % (list.length || 1)];
+  const bg = state.settings.banner_url || m?.poster_url || "";
+  return `<div class="hero" id="hero">${bg ? `<div class="bg" style="background-image:url('${esc(encodeURI(bg).replace(/'/g, "%27"))}')"></div>` : ""}
+    <div class="inner">${m ? `<span class="tag">FEATURED MOVIE</span><h1>${esc(m.title)}</h1>
+      <div class="meta">${[m.release_year, m.category, m.language, statOf(m.id).total ? "★ " + Number(statOf(m.id).average).toFixed(1) : ""].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join("")}</div>
+      <p>${esc(m.description)}</p><a class="btn gold" href="#/movie/${esc(m.id)}">▶ View Details</a>`
+      : `<span class="tag">WELCOME</span><h1>${esc(state.settings.site_name)}</h1><p>Discover Movies. Explore Entertainment.</p>`}</div>
+    ${list.length > 1 ? `<div class="dots">${list.map((_, i) => `<button aria-label="Show featured ${i + 1}" data-hero="${i}" class="${i === state.hero % list.length ? "on" : ""}"></button>`).join("")}</div>` : ""}</div>`;
+}
+function bindHero() { $$("[data-hero]").forEach(b => b.onclick = () => { state.hero = +b.dataset.hero; refreshHero(); }); }
+function refreshHero() { const h = $("#hero"); if (h) { h.outerHTML = heroHTML(); bindHero(); } }
+setInterval(() => { if (!document.hidden && $("#hero") && heroList().length > 1) { state.hero++; refreshHero(); } }, 6000);
+
+const pages = {
+  home() {
+    return heroHTML() +
+      (state.movies.length ? "" : `<section>${emptyBox("No movies yet", "New releases will appear here soon.")}</section>`) +
+      shelf("Latest Movies", latestList(), "#/latest") +
+      shelf("Trending Movies", trendingList(), "#/trending") +
+      shelf("Popular Movies", popularList()) +
+      shelf("Recently Added", [...state.movies].sort(newest));
+  },
+  latest: () => heading("Latest Movies") + grid(latestList(), "Nothing new yet", "Check back soon.") + "</section>",
+  trending: () => heading("Trending Movies") + grid(trendingList(), "Nothing trending yet", "Check back soon.") + "</section>",
+  categories(arg) {
+    const all = uniq([...categoryList(), ...state.movies.map(m => m.category).filter(Boolean)]);
+    const cur = arg || all[0] || "";
+    return heading("Categories") + `<div class="chips">${all.map(c => `<a class="${c === cur ? "on" : ""}" href="#/categories/${encodeURIComponent(c)}">${esc(c)}</a>`).join("")}</div>` +
+      grid(state.movies.filter(m => m.category === cur).sort(ordered), "No Movies Found", "This category is empty for now.") + "</section>";
+  },
+  search() {
+    const gs = uniq(state.movies.flatMap(genres)).sort();
+    const ys = uniq(state.movies.map(m => m.release_year).filter(Boolean)).sort((a, b) => b - a);
+    const s = state.search;
+    const opts = (list, cur, all) => `<option value="">${all}</option>` + list.map(v => `<option ${String(v) === cur ? "selected" : ""}>${esc(v)}</option>`).join("");
+    return `<div class="searchbox"><input type="search" id="q" placeholder="🔍 Search by name, genre or year" value="${esc(s.q)}" autocomplete="off"><div class="suggest hidden" id="sug"></div></div>
+      <div class="filters"><select id="fg" aria-label="Genre">${opts(gs, s.genre, "All genres")}</select><select id="fy" aria-label="Release year">${opts(ys, s.year, "All years")}</select></div><div id="results"></div>`;
+  }
+};
+function runSearch(showSuggestions) {
+  const s = state.search, q = s.q.trim().toLowerCase();
+  const list = state.movies.filter(m =>
+    (!q || [m.title, m.genre, m.release_year].join(" ").toLowerCase().includes(q)) &&
+    (!s.genre || genres(m).includes(s.genre)) && (!s.year || String(m.release_year) === s.year)).sort(ordered);
+  $("#results").innerHTML = grid(list);
+  const box = $("#sug");
+  const hits = q && showSuggestions ? list.slice(0, 5) : [];
+  box.innerHTML = hits.map(m => `<a href="#/movie/${esc(m.id)}"><span>${esc(m.title)}</span><small>${esc(m.release_year || "")}</small></a>`).join("");
+  box.classList.toggle("hidden", !hits.length);
+}
+function bindSearch() {
+  const q = $("#q");
+  q.oninput = () => { state.search.q = q.value; runSearch(true); };
+  q.onkeydown = e => { if (e.key === "Enter") { $("#sug").classList.add("hidden"); q.blur(); } };
+  q.onblur = () => setTimeout(() => $("#sug")?.classList.add("hidden"), 200);
+  $("#fg").onchange = e => { state.search.genre = e.target.value; runSearch(false); };
+  $("#fy").onchange = e => { state.search.year = e.target.value; runSearch(false); };
+  runSearch(false);
+}
+
+/* ---------- movie details ---------- */
+function detailPage(id) {
+  const m = state.movies.find(x => x.id === id);
+  if (!m) return `<section>${emptyBox("No Movies Found", 'This title is unavailable. <a href="#/home" style="color:var(--gold)">Go home</a>')}</section>`;
+  const mine = myRating(id);
+  return `<div class="detail">${posterHTML(m, false)}<div>
+    <h1>${esc(m.title)}</h1>
+    <div class="meta">${[m.release_year, m.genre, m.language, m.category].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join("")}</div>
+    <p class="pre">${esc(m.description)}</p>
+    ${m.info ? `<div class="panel"><h3>Movie Information</h3><p class="pre">${esc(m.info)}</p></div>` : ""}
+    <p style="margin-top:18px"><button class="btn gold full" id="dl">⬇ Download</button></p>
+    <div class="panel"><h3>Ratings</h3><div class="score" id="score"></div>
+      <p>Your rating (tap a star):</p><div class="stars" id="stars">${[1,2,3,4,5].map(n => `<button data-n="${n}" aria-label="${n} star" class="${n <= mine ? "on" : ""}">★</button>`).join("")}</div></div>
+    <div class="panel"><h3>Write a Review</h3>
+      <form id="rf"><label class="field"><span>Name (optional)</span><input type="text" id="rn" maxlength="40"></label>
+      <label class="field"><span>Your review</span><textarea id="rb" maxlength="1000" minlength="3" required></textarea></label>
+      <button class="btn ghost full">Post Review</button></form></div>
+    <div class="panel"><h3>Latest Reviews</h3><div id="reviews"><p style="color:var(--muted)">Loading…</p></div></div>
+  </div></div>`;
+}
+function paintScore(id) {
+  const el = $("#score");
+  if (!el) return;
+  const s = statOf(id);
+  el.innerHTML = `<b>${s.total ? Number(s.average).toFixed(1) : "—"}</b><span>out of 5 • ${s.total} rating${s.total === 1 ? "" : "s"}</span>`;
+}
+function paintMyStars(id) {
+  const n = myRating(id);
+  $$("#stars button").forEach(x => x.classList.toggle("on", +x.dataset.n <= n));
+}
+function paintReviews() {
+  const el = $("#reviews");
+  if (!el || state.pageReviews === null) return;
+  const list = state.pageReviews;
+  el.innerHTML = list.length ? list.map(v => { const st = state.ratingMap[v.movieId + "_" + v.uid];
+    return `<div class="review"><header><b>${esc(v.name)}</b><span>${new Date(v.created).toLocaleDateString()}</span></header>
+    ${st ? `<div class="s">${"★".repeat(st)}</div>` : ""}<p class="pre">${esc(v.body)}</p></div>`; }).join("")
+    : '<p style="color:var(--muted)">No reviews yet. Be the first!</p>';
+}
+function bindDetail(id) {
+  const m = state.movies.find(x => x.id === id);
+  if (!m) return;
+  paintScore(id); watchReviews(id);
+  $("#dl").onclick = () => downloadModal(state.movies.find(x => x.id === id) || m);
+  $$("#stars button").forEach(b => b.onclick = async () => {
+    const n = +b.dataset.n;
+    try {
+      const u = await ensureVisitor();
+      await fs.collection("ratings").doc(id + "_" + u.uid).set({ movieId: id, uid: u.uid, stars: n, updatedAt: ts() });
+      toast("Thanks for rating!");
+    } catch (e) { toast(friendly(e), true); }
+  });
+  $("#rf").onsubmit = async e => {
+    e.preventDefault();
+    const btn = $("#rf button"), body = $("#rb").value.trim();
+    if (body.length < 3) return toast("Review is too short", true);
+    btn.disabled = true;
+    try {
+      const u = await ensureVisitor();
+      const ref = fs.collection("reviews").doc(id + "_" + u.uid);
+      if ((await ref.get()).exists) throw new Error("You have already reviewed this movie.");
+      await ref.set({ movieId: id, uid: u.uid, name: ($("#rn").value.trim() || "Anonymous").slice(0, 40), body: body.slice(0, 1000), createdAt: ts() });
+      $("#rf").reset(); toast("Review posted");
+    } catch (err) { toast(friendly(err), true); }
+    btn.disabled = false;
+  };
+}
+
+/* ---------- modals and downloads ---------- */
+function modal(html) {
+  const el = document.createElement("div");
+  el.className = "modal";
+  el.innerHTML = `<div class="box" role="dialog" aria-modal="true"><button class="x" aria-label="Close">×</button>${html}</div>`;
+  el.onclick = e => { if (e.target === el || e.target.closest(".x,[data-close]")) el.remove(); };
+  $("#modals").appendChild(el);
+  return el;
+}
+const ask = (title, text, yes = "Delete") => new Promise(done => {
+  const el = modal(`<h2>${esc(title)}</h2><p>${esc(text)}</p><div class="stack"><button class="btn danger" data-yes>${esc(yes)}</button><button class="btn ghost" data-close>Cancel</button></div>`);
+  $("[data-yes]", el).onclick = () => { el.remove(); done(true); };
+  el.addEventListener("click", e => { if (e.target === el || e.target.closest(".x,[data-close]")) done(false); });
+});
+function safeLink(url, hosts) {
+  try {
+    const u = new URL(url);
+    return u.protocol === "https:" && hosts.includes(u.hostname) ? u : null;
+  } catch { return null; }
+}
+function downloadModal(m) {
+  const options = [["Google Drive", safeLink(m.gdrive_url, ["drive.google.com", "docs.google.com"])],
+                   ["MediaFire", safeLink(m.mediafire_url, ["mediafire.com", "www.mediafire.com"])]].filter(o => o[1]);
+  const el = modal(`<h2>Download</h2><p>${options.length ? "Choose a download option for " + esc(m.title) + "." : "No download link is available for this movie yet."}</p>
+    <div class="stack">${options.map((o, i) => `<button class="btn gold" data-o="${i}">${o[0]}</button>`).join("")}</div>`);
+  $$("[data-o]", el).forEach(b => b.onclick = () => {
+    const [name, u] = options[b.dataset.o];
+    el.remove();
+    modal(`<h2>Leaving ${esc(state.settings.site_name)}</h2><p>You are about to open an external link on <b>${esc(u.hostname)}</b> (${name}). We do not host this file.</p>
+      <div class="stack"><a class="btn gold" href="${esc(u.href)}" target="_blank" rel="noopener noreferrer" data-close>Continue to ${name}</a><button class="btn ghost" data-close>Cancel</button></div>`);
+  });
+}
+
+/* ---------- admin login ---------- */
+function loginModal() {
+  if (state.admin) { location.hash = "#/admin/dashboard"; return; }
+  if ($("#lf")) return;
+  const el = modal(`<h2>Admin Login</h2><p>Email login for the site administrator only. Visitors do not need to log in.</p>
+    <form id="lf"><label class="field"><span>Admin email</span><input type="email" id="em" autocomplete="username" autocapitalize="none" required></label>
+    <label class="field"><span>Password</span><div class="pw"><input type="password" id="pw" autocomplete="current-password" required><button type="button" class="btn ghost small" id="eye">Show</button></div></label>
+    <div class="err" id="le"></div><button class="btn gold full" id="lb">Login</button></form>`);
+  const pw = $("#pw", el);
+  $("#eye", el).onclick = e => {
+    pw.type = pw.type === "password" ? "text" : "password";
+    e.target.textContent = pw.type === "password" ? "Show" : "Hide";
+  };
+  $("#lf", el).onsubmit = async e => {
+    e.preventDefault();
+    const b = $("#lb", el); b.disabled = true; $("#le", el).textContent = "";
+    try {
+      if (!fb) throw new Error("Connect Firebase first (see setup steps).");
+      await adminLogin($("#em", el).value, pw.value);
+      el.remove(); location.hash = "#/admin/dashboard"; toast("Welcome, Admin");
+    } catch (err) { $("#le", el).textContent = loginError(err); pw.value = ""; }
+    b.disabled = false;
+  };
+}
+async function logout() {
+  try { await auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL); await auth.signOut(); } catch (e) { toast(friendly(e), true); }
+  toast("Logged out");
+}
+
+/* ---------- admin pages ---------- */
+const ADMIN = [["dashboard","Dashboard"],["add","Add Movie"],["manage","Manage Movies"],["trending","Trending"],["reviews","Ratings & Reviews"],["settings","Website Settings"]];
+
+function renderAdmin(page, arg) {
+  if (!state.admin) { location.replace("#/home"); setTimeout(loginModal, 80); return; }
+  state.redraw = null;
+  $("#app").innerHTML = `<div class="anav">${ADMIN.map(([k, v]) => `<a href="#/admin/${k}" class="${k === page ? "on" : ""}">${v}</a>`).join("")}<button id="out">Logout</button></div><div id="av" class="view"></div>`;
+  $("#out").onclick = logout;
+  const fn = { dashboard: aDashboard, add: aForm, manage: aManage, trending: aTrending, reviews: aReviews, settings: aSettings }[page] || aDashboard;
+  fn($("#av"), arg);
+}
+const thumb = m => m.poster_url ? `<img class="thumb" src="${esc(m.poster_url)}" alt="" loading="lazy">` : `<div class="thumb"></div>`;
+
+function aDashboard(el) {
+  const list = state.allMovies;
+  const stat = (n, t) => `<div class="stat"><b>${n}</b><span>${t}</span></div>`;
+  el.innerHTML = `<div class="stats">${stat(list.length, "Total Movies")}${stat(list.filter(m => m.trending).length, "Trending Movies")}${stat(state.ratings.length, "Movie Ratings")}${stat(state.reviewsAll.length, "Reviews")}</div>
+    <section><div class="head"><h2>Recently Added</h2><a href="#/admin/add">+ Add Movie</a></div>
+    ${[...list].sort(newest).slice(0, 6).map(m => `<a class="item" href="#/admin/add/${m.id}">${thumb(m)}<div class="info"><b>${esc(m.title)}</b><small>${new Date(m.created_at).toLocaleDateString()} • ${m.published ? "Published" : "Unpublished"}</small></div></a>`).join("") || emptyBox("No movies yet", "Add your first one.")}</section>`;
+}
+
+function aForm(el, id) {
+  const m = state.allMovies.find(x => x.id === id);
+  const v = m || { latest: true, published: true };
+  const input = (k, label, type = "text", extra = "") => `<label class="field"><span>${label}</span><input type="${type}" name="${k}" value="${esc(v[k] ?? "")}" ${extra}></label>`;
+  const sw = (k, label) => `<label class="switch"><span>${label}</span><input type="checkbox" name="${k}" ${v[k] ? "checked" : ""}></label>`;
+  const cats = uniq([...categoryList(), v.category].filter(Boolean));
+  el.innerHTML = `<section><div class="head"><h2>${m ? "Edit Movie" : "Add Movie"}</h2></div><form id="mf">
+    ${input("title", "Movie Title *", "text", "required maxlength=200")}
+    ${input("poster_url", "Movie Poster URL (https)", "url")}
+    <label class="field"><span>Movie Description</span><textarea name="description">${esc(v.description)}</textarea></label>
+    <div class="two">${input("release_year", "Release Year", "number", "min=1880 max=2100")}${input("genre", "Genre (comma separated)")}${input("language", "Language")}
+    <label class="field"><span>Movie Category</span><select name="category">${cats.map(c => `<option ${c === v.category ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></label></div>
+    <label class="field"><span>Extra movie information (cast, director, quality, size…)</span><textarea name="info">${esc(v.info)}</textarea></label>
+    ${input("gdrive_url", "Google Drive Download URL", "url", 'placeholder="https://drive.google.com/…"')}
+    ${input("mediafire_url", "MediaFire Download URL", "url", 'placeholder="https://www.mediafire.com/…"')}
+    ${sw("featured", "Featured Movie")}${sw("trending", "Trending Movie")}${sw("latest", "Latest Movie")}${sw("published", "Visible to visitors")}
+    <label class="switch" style="border:0"><span>I own the rights or have permission to distribute this movie</span><input type="checkbox" required ${m ? "checked" : ""}></label>
+    <button class="btn gold full" id="save">${m ? "Save Changes" : "Publish Movie"}</button></form></section>`;
+  $("#mf").onsubmit = async e => {
+    e.preventDefault();
+    const data = {};
+    $$("[name]", e.target).forEach(i => data[i.name] = i.type === "checkbox" ? i.checked : i.value.trim());
+    data.release_year = data.release_year ? +data.release_year : null;
+    if (data.gdrive_url && !safeLink(data.gdrive_url, ["drive.google.com", "docs.google.com"])) return toast("Enter a valid https Google Drive link", true);
+    if (data.mediafire_url && !safeLink(data.mediafire_url, ["mediafire.com", "www.mediafire.com"])) return toast("Enter a valid https MediaFire link", true);
+    if (data.poster_url && !data.poster_url.startsWith("https://")) return toast("Poster URL must start with https://", true);
+    data.updated_at = ts();
+    $("#save").disabled = true;
+    try {
+      if (m) await fs.collection("movies").doc(m.id).set(data, { merge: true });
+      else await fs.collection("movies").add({ ...data, display_order: 0, created_at: ts() });
+      toast(m ? "Movie updated" : "Movie published");
+      location.hash = "#/admin/manage";
+    } catch (err) { toast(friendly(err), true); $("#save").disabled = false; }
+  };
+}
+
+async function act(fn, msg) {
+  try { await fn(); toast(msg); } catch (e) { toast(friendly(e), true); }
+}
+async function purge(refs) {
+  for (let i = 0; i < refs.length; i += 400) {
+    const b = fs.batch();
+    refs.slice(i, i + 400).forEach(r => b.delete(r));
+    await b.commit();
+  }
+}
+async function removeRelated(coll, movieId) {
+  const snap = await fs.collection(coll).where("movieId", "==", movieId).get();
+  await purge(snap.docs.map(d => d.ref));
+}
+function bindItems(el) {
+  $$("[data-flag]", el).forEach(b => b.onclick = () => {
+    const m = state.allMovies.find(x => x.id === b.dataset.id), k = b.dataset.flag;
+    act(() => fs.collection("movies").doc(m.id).update({ [k]: !m[k] }), "Updated");
+  });
+  $$("[data-order]", el).forEach(i => i.onchange = () =>
+    act(() => fs.collection("movies").doc(i.dataset.order).update({ display_order: parseInt(i.value, 10) || 0 }), "Order saved"));
+  $$("[data-del]", el).forEach(b => b.onclick = async () => {
+    if (await ask("Delete movie?", "This also deletes its ratings and reviews. It cannot be undone."))
+      act(async () => {
+        await removeRelated("ratings", b.dataset.del); await removeRelated("reviews", b.dataset.del);
+        await fs.collection("movies").doc(b.dataset.del).delete();
+      }, "Movie deleted");
+  });
+}
+const flag = (m, k, on, off) => `<button class="btn ghost small ${m[k] ? "on" : ""}" data-flag="${k}" data-id="${m.id}">${m[k] ? on : off}</button>`;
+function filteredList(el, title, hint, row) {
+  el.innerHTML = `<section><div class="head"><h2>${title}</h2></div><p style="color:var(--muted);font-size:13px;margin-bottom:10px">${hint}</p>
+    <input type="search" id="af" placeholder="Filter by title" value="${esc(state.afilter)}" style="margin-bottom:12px"><div id="al"></div></section>`;
+  const draw = () => {
+    if (!$("#af")) return;
+    state.afilter = $("#af").value;
+    const q = state.afilter.toLowerCase();
+    $("#al").innerHTML = [...state.allMovies].sort(ordered).filter(m => m.title.toLowerCase().includes(q)).map(row).join("") || emptyBox("No Movies Found", "");
+    bindItems($("#al"));
+  };
+  $("#af").oninput = draw; state.redraw = draw; draw();
+}
+function aManage(el) {
+  filteredList(el, "Manage Movies", "Lower order number shows first in Trending, Featured and Categories. Latest is always newest first.", m =>
+    `<div class="item">${thumb(m)}<div class="info"><b>${esc(m.title)}</b><small>${esc([m.release_year, m.category].filter(Boolean).join(" • "))} • ${m.published ? "Published" : "Unpublished"}</small></div>
+    <div class="acts"><a class="btn gold small" href="#/admin/add/${m.id}">Edit</a>${flag(m, "published", "Unpublish", "Publish")}${flag(m, "trending", "★ Trending", "Make Trending")}${flag(m, "featured", "★ Featured", "Feature")}${flag(m, "latest", "★ Latest", "Mark Latest")}
+    <label>Order <input type="number" data-order="${m.id}" value="${m.display_order || 0}"></label><button class="btn danger small" data-del="${m.id}">Delete</button></div></div>`);
+}
+function aTrending(el) {
+  filteredList(el, "Trending Management", "Changes appear on the website right away.", m =>
+    `<div class="item">${thumb(m)}<div class="info"><b>${esc(m.title)}</b><small>${m.published ? "Published" : "Unpublished"}</small></div>${flag(m, "trending", "Remove Trending", "Make Trending")}</div>`);
+}
+function aReviews(el) {
+  const title = id => state.allMovies.find(m => m.id === id)?.title;
+  const rated = Object.entries(state.stats).filter(([id]) => title(id)).sort((a, b) => b[1].total - a[1].total);
+  const reviews = [...state.reviewsAll].sort((a, b) => b.created - a.created).slice(0, 300);
+  el.innerHTML = `<section><div class="head"><h2>Movie Ratings</h2></div>${rated.map(([id, s]) => `<div class="item"><div class="info"><b>${esc(title(id))}</b><small>★ ${Number(s.average).toFixed(1)} from ${s.total} rating(s)</small></div><button class="btn ghost small" data-reset="${id}">Reset</button></div>`).join("") || emptyBox("No ratings yet", "")}</section>
+    <section><div class="head"><h2>User Reviews</h2></div>${reviews.map(v => { const st = state.ratingMap[v.movieId + "_" + v.uid];
+      return `<div class="item"><div class="info"><small>${esc(title(v.movieId) || "Deleted movie")} • ${new Date(v.created).toLocaleString()}</small><b>${esc(v.name)} ${st ? "★".repeat(st) : ""}</b><p class="pre">${esc(v.body)}</p></div><button class="btn danger small" data-rev="${v.id}">Delete</button></div>`; }).join("") || emptyBox("No reviews yet", "")}</section>`;
+  $$("[data-rev]", el).forEach(b => b.onclick = async () => {
+    if (await ask("Delete review?", "The review will be removed from the website.")) act(() => fs.collection("reviews").doc(b.dataset.rev).delete(), "Review deleted");
+  });
+  $$("[data-reset]", el).forEach(b => b.onclick = async () => {
+    if (await ask("Reset ratings?", "All ratings of this movie will be removed.", "Reset")) act(() => removeRelated("ratings", b.dataset.reset), "Ratings reset");
+  });
+}
+function aSettings(el) {
+  const s = state.settings;
+  const input = (k, label, type = "text") => `<label class="field"><span>${label}</span><input type="${type}" name="${k}" value="${esc(s[k])}"></label>`;
+  el.innerHTML = `<section><div class="head"><h2>Website Settings</h2></div><form id="sf">
+    ${input("site_name", "Website name")}${input("logo_url", "Website logo URL (https)", "url")}${input("banner_url", "Homepage banner image URL (https)", "url")}
+    ${input("announcement", "Announcement message (empty = hidden)")}${input("categories", "Movie categories (comma separated)")}${input("footer_text", "Footer copyright text")}
+    <label class="switch"><span>Maintenance mode</span><input type="checkbox" name="maintenance" ${s.maintenance ? "checked" : ""}></label>
+    <button class="btn gold full" style="margin-top:16px">Save Settings</button></form></section>
+    <section><div class="head"><h2>Change Password</h2></div><form id="cf">
+    <label class="field"><span>Current password</span><input type="password" id="op" required autocomplete="current-password"></label>
+    <label class="field"><span>New password (8+ characters)</span><input type="password" id="np" required minlength="8" autocomplete="new-password"></label>
+    <button class="btn ghost full">Change Password</button></form></section>`;
+  $("#sf").onsubmit = e => {
+    e.preventDefault();
+    const data = {};
+    $$("[name]", e.target).forEach(i => data[i.name] = i.type === "checkbox" ? i.checked : i.value.trim());
+    data.site_name ||= "CINEVERSE";
+    if ((data.logo_url && !data.logo_url.startsWith("https://")) || (data.banner_url && !data.banner_url.startsWith("https://")))
+      return toast("Image URLs must start with https://", true);
+    act(() => fs.doc("settings/site").set(data, { merge: true }), "Settings saved");
+  };
+  $("#cf").onsubmit = async e => {
+    e.preventDefault();
+    try {
+      const u = auth.currentUser;
+      await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email, $("#op").value));
+      await u.updatePassword($("#np").value);
+      e.target.reset(); toast("Password changed");
+    } catch (err) { toast(/wrong-password|invalid-credential/.test(err.code || "") ? "Current password is incorrect." : friendly(err), true); }
+  };
+}
+
+/* ---------- router ---------- */
+const NAV = [
+  ["home","Home",'<path d="M3 11l9-8 9 8M5 10v10h14V10"/>'],
+  ["latest","Latest",'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'],
+  ["trending","Trending",'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>'],
+  ["search","Search",'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>'],
+  ["categories","Categories",'<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>']
+];
+$("#links").innerHTML = NAV.map(n => `<a href="#/${n[0]}" data-nav="${n[0]}">${n[1]}</a>`).join("");
+$("#tabs").innerHTML = NAV.map(n => `<a href="#/${n[0]}" data-nav="${n[0]}"><svg viewBox="0 0 24 24">${n[2]}</svg>${n[1]}</a>`).join("");
+$("#adminBtn").onclick = loginModal;
+
+function applySettings() {
+  const s = state.settings;
+  $("#siteName").textContent = $("#footName").textContent = s.site_name;
+  $("#footText").textContent = s.footer_text;
+  $("#announce").textContent = s.announcement;
+  $("#announce").classList.toggle("hidden", !s.announcement);
+  if (s.logo_url && $("#logo img")?.getAttribute("src") !== s.logo_url) $("#logo").innerHTML = `<img src="${esc(s.logo_url)}" alt="">`;
+  $("#adminBtn").textContent = state.admin ? "Dashboard" : "Admin Login";
+}
+function parseHash() { return location.hash.replace(/^#\/?/, "").split("/").map(p => { try { return decodeURIComponent(p); } catch { return p; } }); }
+function render() {
+  if (!state.loaded) return;
+  applySettings();
+  const [page = "home", a, b] = parseHash();
+  const isAdmin = page === "admin";
+  if (page !== "movie" && unsub.rev) { unsub.rev(); unsub.rev = null; state.pageReviews = null; }
+  $$("[data-nav]").forEach(x => x.classList.toggle("on", x.dataset.nav === (page || "home")));
+  $("#tabs").classList.toggle("hidden", isAdmin);
+  if (isAdmin) return renderAdmin(a || "dashboard", b);
+  const app = $("#app");
+  if (state.settings.maintenance && !state.admin) {
+    app.innerHTML = `<div id="maint"><h1>Under Maintenance</h1><p>We are upgrading the show. Please come back soon.</p></div>`;
+    return;
+  }
+  const banner = state.error ? `<div class="notice">${esc(state.error)}</div>`
+    : fb ? "" : `<div class="notice">Preview mode: sample titles. Add your Firebase config in index.html to go live.</div>`;
+  const body = page === "movie" ? detailPage(a) : (pages[page] || pages.home)(a);
+  app.innerHTML = `<div class="view">${banner}${body}</div>`;
+  if (page === "movie") bindDetail(a);
+  else if (page === "search") bindSearch();
+  else bindHero();
+}
+window.addEventListener("hashchange", () => { $("#modals").innerHTML = ""; window.scrollTo(0, 0); render(); });
+
+/* ---------- live updates ---------- */
+let liveTimer;
+function live() { clearTimeout(liveTimer); liveTimer = setTimeout(liveRefresh, 300); }
+function liveRefresh() {
+  if (!state.loaded) return;
+  const listChanged = listDirty; listDirty = false;
+  applySettings();
+  const [page, a] = parseHash();
+  if (page === "admin") {
+    if (!state.admin) return;
+    if (state.redraw) state.redraw();
+    else if (!a || a === "dashboard" || a === "reviews") renderAdmin(a || "dashboard");
+    return;                                            // never wipe a form the admin is typing in
+  }
+  const gone = (state.settings.maintenance && !state.admin) || (page === "movie" && !state.movies.some(m => m.id === a));
+  if (page === "movie" && !gone && $("#score")) { paintScore(a); paintMyStars(a); paintReviews(); }   // keeps typed review text
+  else if (page === "search" && $("#results") && !gone) runSearch(false);
+  else if (listChanged || page !== "movie" || gone) { const y = scrollY; render(); scrollTo(0, y); }
+}
+
+/* ---------- start ---------- */
+(async function start() {
+  const first = !store.get("cv_visited");
+  const duration = first ? 2400 : 900;
+  const t0 = performance.now();
+  const timer = setInterval(() => {
+    const p = Math.min(95, Math.round((performance.now() - t0) / duration * 100));
+    $("#fill").style.width = p + "%"; $("#pct").textContent = p + "%";
+  }, 40);
+  const work = (async () => {
+    if (!fb) {
+      state.movies = state.allMovies = SAMPLES;
+      if (configured) state.error = "Could not load Firebase. Check your internet and the config values.";
+      return;
+    }
+    auth.onAuthStateChanged(u => {
+      if (!state.authReady) { state.authReady = true; state.admin = isAdminUser(u); resolveAuth(); }
+      else applyAuth(u);
+    });
+    await Promise.race([authReady, sleep(6000)]);
+    state.authReady = true; resolveAuth();
+    startListeners();
+    await Promise.race([firstLoad, sleep(8000)]);
+  })().catch(e => { console.error(e); state.error = "Could not load movies: " + friendly(e); });
+  await Promise.all([sleep(duration), work]);
+  clearInterval(timer);
+  $("#fill").style.width = "100%"; $("#pct").textContent = "100%";
+  state.loaded = true;
+  try { if (!location.hash) { try { history.replaceState(null, "", "#/home"); } catch { location.hash = "#/home"; } } } catch {}
+  try { render(); } catch (e) { console.error(e); }
+  setTimeout(() => {
+    hideLoader();
+    if (first) { store.set("cv_visited", "1"); try { if (!location.hash.startsWith("#/admin")) loginModal(); } catch {} }
+  }, 250);
+})().catch(e => { console.error(e); hideLoader(); });
+function hideLoader() { const l = document.getElementById("loader"); if (l) l.classList.add("done"); }
+/* safety net: the loading screen can never stay forever */
+setTimeout(hideLoader, 12000);
+</script>
+<!--
+FIRESTORE RULES  (Firebase Console > Firestore Database > Rules > paste > Publish)
+Replace YOUR_ADMIN_EMAIL with the email of the admin user you created in Firebase Authentication.
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null && request.auth.token.email == 'YOUR_ADMIN_EMAIL';
+    }
+    function isVisitor() {
+      return request.auth != null && request.auth.token.firebase.sign_in_provider == 'anonymous';
+    }
+    function published(id) {
+      return get(/databases/$(database)/documents/movies/$(id)).data.published == true;
+    }
+    match /settings/{doc} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /movies/{id} {
+      allow read: if resource.data.published == true || isAdmin();
+      allow write: if isAdmin();
+    }
+    match /ratings/{rid} {
+      allow read: if true;
+      allow create, update: if isVisitor()
+        && request.resource.data.keys().hasOnly(['movieId','uid','stars','updatedAt'])
+        && request.resource.data.uid == request.auth.uid
+        && rid == request.resource.data.movieId + '_' + request.auth.uid
+        && request.resource.data.stars is int
+        && request.resource.data.stars >= 1 && request.resource.data.stars <= 5
+        && request.resource.data.updatedAt == request.time
+        && published(request.resource.data.movieId);
+      allow delete: if isAdmin();
+    }
+    match /reviews/{rid} {
+      allow read: if true;
+      allow create: if isVisitor()
+        && request.resource.data.keys().hasOnly(['movieId','uid','name','body','createdAt'])
+        && request.resource.data.uid == request.auth.uid
+        && rid == request.resource.data.movieId + '_' + request.auth.uid
+        && request.resource.data.name is string && request.resource.data.name.size() <= 40
+        && request.resource.data.body is string
+        && request.resource.data.body.size() >= 3 && request.resource.data.body.size() <= 1000
+        && request.resource.data.createdAt == request.time
+        && published(request.resource.data.movieId);
+      allow delete: if isAdmin();
+    }
+  }
+}
+-->
+</body>
+</html>
